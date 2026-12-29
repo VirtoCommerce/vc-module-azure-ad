@@ -33,6 +33,7 @@ public class Module : IModule, IHasConfiguration
             if (options.Enabled)
             {
                 var authBuilder = new AuthenticationBuilder(serviceCollection);
+                var localSignOutScheme = $"{options.AuthenticationType}.LocalSignOut";
 
                 //https://docs.microsoft.com/en-us/azure/active-directory/develop/microsoft-identity-web
                 authBuilder.AddOpenIdConnect(options.AuthenticationType, options.AuthenticationCaption,
@@ -68,9 +69,12 @@ public class Module : IModule, IHasConfiguration
                             return Task.CompletedTask;
                         };
 
-                        openIdConnectOptions.Events.OnRedirectToIdentityProviderForSignOut = context =>
-                            OnRedirectToIdentityProviderForSignOut(context, options.SignOutFromProvider);
+                        // OpenIdConnectHandler requests the provider's metadata before it raises the sign-out event,
+                        // so sign-out would fail when the provider is unavailable.
+                        openIdConnectOptions.ForwardSignOut = options.SignOutFromProvider ? null : localSignOutScheme;
                     });
+
+                authBuilder.AddScheme<AuthenticationSchemeOptions, LocalSignOutHandler>(localSignOutScheme, configureOptions: null);
 
                 // register default external provider implementation
                 serviceCollection.AddSingleton<AzureADExternalSignInProvider>();
@@ -88,20 +92,6 @@ public class Module : IModule, IHasConfiguration
     {
         // An empty value means the default behavior of the provider: the parameter is not sent
         return string.IsNullOrEmpty(options.Prompt) ? null : options.Prompt;
-    }
-
-    private static Task OnRedirectToIdentityProviderForSignOut(RedirectContext context, bool signOutFromProvider)
-    {
-        if (!signOutFromProvider)
-        {
-            // The platform has already removed its own cookies (SignInManager.SignOutAsync),
-            // so just go back to the application instead of calling the provider.
-            var redirectUri = context.Properties?.RedirectUri;
-            context.Response.Redirect(string.IsNullOrEmpty(redirectUri) ? "/" : redirectUri);
-            context.HandleResponse();
-        }
-
-        return Task.CompletedTask;
     }
 
     public void PostInitialize(IApplicationBuilder appBuilder)
