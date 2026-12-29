@@ -92,8 +92,9 @@ public class AzureADOptions
     public bool SignOutFromProvider { get; set; }
 
     /// <summary>
-    /// The "prompt" parameter of the sign-in request. The default value makes the provider show the account picker,
-    /// so nobody can silently sign in again with the previous user's account. Set an empty value to use the provider's default behavior.
+    /// The "prompt" parameter of the sign-in request. By default, Microsoft shows the account picker,
+    /// but does not ask for a password if the user is still signed in to Microsoft. Set "login" to always ask for a password.
+    /// Set an empty value to use the provider's default behavior.
     /// </summary>
     public string Prompt { get; set; } = "select_account";
 }

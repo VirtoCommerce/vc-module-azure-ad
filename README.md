@@ -16,12 +16,12 @@ This helps improve productivity, security, and user satisfaction by reducing the
  
 ## Sign-in and sign-out behavior
 
-By default, signing out of Virto Commerce ends only the Virto Commerce session, and the user stays signed in to Microsoft. When a user signs in, Microsoft shows the account picker, so nobody can silently sign in with the previous user's account.
+By default, signing out of Virto Commerce ends only the Virto Commerce session, and the user stays signed in to Microsoft. When a user signs in, Microsoft shows the account picker, but does not ask for a password if the user is still signed in to Microsoft.
 
 Use these optional settings in the `AzureAd` section to change this behavior:
 
 * `SignOutFromProvider`: Set to `true` to also sign the user out of Microsoft Entra ID. Default value is `false`.
-* `Prompt`: The `prompt` parameter of the sign-in request. Default value is `"select_account"`. Set to `""` to use the default behavior of Microsoft Entra ID.
+* `Prompt`: The `prompt` parameter of the sign-in request. Default value is `"select_account"`. Set to `"login"` to always ask for a password. Set to `""` to use the default behavior of Microsoft Entra ID.
 
 ## Documentation
 
