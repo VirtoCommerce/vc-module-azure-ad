@@ -10,7 +10,6 @@
     <ProjectReference Include="..\VirtoCommerce.AzureAD.Core\VirtoCommerce.AzureAD.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
-    
     <PackageReference Include="VirtoCommerce.Platform.Security" Version="3.1112.0" />
   </ItemGroup>
 </Project>
