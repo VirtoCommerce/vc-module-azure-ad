@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
@@ -40,6 +41,7 @@ public class Module : IModule, IHasConfiguration
                         openIdConnectOptions.ClientId = options.ApplicationId;
                         openIdConnectOptions.Authority = $"{options.AzureAdInstance}{options.TenantId}{options.VersionSuffix}";
                         openIdConnectOptions.UseTokenLifetime = true;
+                        openIdConnectOptions.Prompt = string.IsNullOrEmpty(options.Prompt) ? null : options.Prompt;
                         openIdConnectOptions.SignInScheme = IdentityConstants.ExternalScheme;
                         openIdConnectOptions.MetadataAddress = options.MetadataAddress;
 
@@ -65,6 +67,9 @@ public class Module : IModule, IHasConfiguration
                             }
                             return Task.CompletedTask;
                         };
+
+                        openIdConnectOptions.Events.OnRedirectToIdentityProviderForSignOut = context =>
+                            OnRedirectToIdentityProviderForSignOut(context, options.SignOutFromProvider);
                     });
 
                 // register default external provider implementation
@@ -77,6 +82,20 @@ public class Module : IModule, IHasConfiguration
                 });
             }
         }
+    }
+
+    private static Task OnRedirectToIdentityProviderForSignOut(RedirectContext context, bool signOutFromProvider)
+    {
+        if (!signOutFromProvider)
+        {
+            // The platform has already removed its own cookies (SignInManager.SignOutAsync),
+            // so just go back to the application instead of calling the provider.
+            var redirectUri = context.Properties?.RedirectUri;
+            context.Response.Redirect(string.IsNullOrEmpty(redirectUri) ? "/" : redirectUri);
+            context.HandleResponse();
+        }
+
+        return Task.CompletedTask;
     }
 
     public void PostInitialize(IApplicationBuilder appBuilder)
