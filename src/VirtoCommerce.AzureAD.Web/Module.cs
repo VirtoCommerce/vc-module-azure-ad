@@ -41,7 +41,7 @@ public class Module : IModule, IHasConfiguration
                         openIdConnectOptions.ClientId = options.ApplicationId;
                         openIdConnectOptions.Authority = $"{options.AzureAdInstance}{options.TenantId}{options.VersionSuffix}";
                         openIdConnectOptions.UseTokenLifetime = true;
-                        openIdConnectOptions.Prompt = string.IsNullOrEmpty(options.Prompt) ? null : options.Prompt;
+                        openIdConnectOptions.Prompt = GetPrompt(options);
                         openIdConnectOptions.SignInScheme = IdentityConstants.ExternalScheme;
                         openIdConnectOptions.MetadataAddress = options.MetadataAddress;
 
@@ -82,6 +82,12 @@ public class Module : IModule, IHasConfiguration
                 });
             }
         }
+    }
+
+    private static string GetPrompt(AzureADOptions options)
+    {
+        // An empty value means the default behavior of the provider: the parameter is not sent
+        return string.IsNullOrEmpty(options.Prompt) ? null : options.Prompt;
     }
 
     private static Task OnRedirectToIdentityProviderForSignOut(RedirectContext context, bool signOutFromProvider)
