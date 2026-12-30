@@ -84,4 +84,17 @@ public class AzureADOptions
     /// Display dedicated login form or not
     /// </summary>
     public bool HasLoginForm { get; set; } = true;
+
+    /// <summary>
+    /// When true, signing out of Virto Commerce also signs the user out of Microsoft Entra ID.
+    /// By default, only the Virto Commerce session is ended.
+    /// </summary>
+    public bool SignOutFromProvider { get; set; }
+
+    /// <summary>
+    /// The "prompt" parameter of the sign-in request. By default, Microsoft shows the account picker,
+    /// but does not ask for a password if the user is still signed in to Microsoft. Set "login" to always ask for a password.
+    /// Set an empty value to use the provider's default behavior.
+    /// </summary>
+    public string Prompt { get; set; } = "select_account";
 }

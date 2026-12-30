@@ -14,6 +14,15 @@ This helps improve productivity, security, and user satisfaction by reducing the
 * The Azure AD module can be integrated with both the Virto Commerce Platform and the Frontend Application:
 * Azure AD supports single-tenant and multi-tenant configurations.
  
+## Sign-in and sign-out behavior
+
+By default, signing out of Virto Commerce ends only the Virto Commerce session, and the user stays signed in to Microsoft. When a user signs in, Microsoft shows the account picker, but does not ask for a password if the user is still signed in to Microsoft.
+
+Use these optional settings in the `AzureAd` section to change this behavior:
+
+* `SignOutFromProvider`: Set to `true` to also sign the user out of Microsoft Entra ID. Default value is `false`.
+* `Prompt`: The `prompt` parameter of the sign-in request. Default value is `"select_account"`. Set to `"login"` to always ask for a password. Set to `""` to use the default behavior of Microsoft Entra ID.
+
 ## Documentation
 
 * [Azure AD module user documentation](https://docs.virtocommerce.org/platform/user-guide/azure-ad/overview/)

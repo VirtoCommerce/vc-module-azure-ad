@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
@@ -32,6 +33,7 @@ public class Module : IModule, IHasConfiguration
             if (options.Enabled)
             {
                 var authBuilder = new AuthenticationBuilder(serviceCollection);
+                var localSignOutScheme = $"{options.AuthenticationType}.LocalSignOut";
 
                 //https://docs.microsoft.com/en-us/azure/active-directory/develop/microsoft-identity-web
                 authBuilder.AddOpenIdConnect(options.AuthenticationType, options.AuthenticationCaption,
@@ -40,6 +42,7 @@ public class Module : IModule, IHasConfiguration
                         openIdConnectOptions.ClientId = options.ApplicationId;
                         openIdConnectOptions.Authority = $"{options.AzureAdInstance}{options.TenantId}{options.VersionSuffix}";
                         openIdConnectOptions.UseTokenLifetime = true;
+                        openIdConnectOptions.Prompt = GetPrompt(options);
                         openIdConnectOptions.SignInScheme = IdentityConstants.ExternalScheme;
                         openIdConnectOptions.MetadataAddress = options.MetadataAddress;
 
@@ -65,7 +68,13 @@ public class Module : IModule, IHasConfiguration
                             }
                             return Task.CompletedTask;
                         };
+
+                        // OpenIdConnectHandler requests the provider's metadata before it raises the sign-out event,
+                        // so sign-out would fail when the provider is unavailable.
+                        openIdConnectOptions.ForwardSignOut = options.SignOutFromProvider ? null : localSignOutScheme;
                     });
+
+                authBuilder.AddScheme<AuthenticationSchemeOptions, LocalSignOutHandler>(localSignOutScheme, configureOptions: null);
 
                 // register default external provider implementation
                 serviceCollection.AddSingleton<AzureADExternalSignInProvider>();
@@ -77,6 +86,12 @@ public class Module : IModule, IHasConfiguration
                 });
             }
         }
+    }
+
+    private static string GetPrompt(AzureADOptions options)
+    {
+        // An empty value means the default behavior of the provider: the parameter is not sent
+        return string.IsNullOrEmpty(options.Prompt) ? null : options.Prompt;
     }
 
     public void PostInitialize(IApplicationBuilder appBuilder)
